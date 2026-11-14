@@ -1,0 +1,400 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="amr">
+
+  <!-- ===================== dimensions ===================== -->
+  <xacro:property name="chassis_l" value="0.45"/>
+  <xacro:property name="chassis_w" value="0.56"/>
+  <xacro:property name="chassis_h" value="0.12"/>
+  <xacro:property name="chassis_m" value="6.0"/>
+  <xacro:property name="chassis_x" value="0.15"/>   <!-- chassis centre in front of axle -->
+  <xacro:property name="chassis_z" value="0.035"/>  <!-- chassis centre above axle height -->
+
+  <xacro:property name="wheel_r" value="0.075"/>
+  <xacro:property name="wheel_w" value="0.04"/>
+  <xacro:property name="wheel_y" value="0.30"/>     <!-- half of wheel separation (0.60 m) -->
+  <xacro:property name="wheel_m" value="0.6"/>
+
+  <xacro:property name="caster_r" value="0.05"/>
+  <xacro:property name="caster_x" value="0.30"/>
+  <xacro:property name="caster_m" value="0.2"/>
+
+  <!-- ===================== materials ===================== -->
+  <material name="orange"><color rgba="1.0 0.5 0.0 1.0"/></material>
+  <material name="black"><color rgba="0.05 0.05 0.05 1.0"/></material>
+  <material name="grey"><color rgba="0.5 0.5 0.5 1.0"/></material>
+  <material name="blue"><color rgba="0.1 0.2 0.8 1.0"/></material>
+  <material name="green"><color rgba="0.1 0.6 0.2 1.0"/></material>
+
+  <!-- ===================== base ===================== -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_r}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link"/>
+
+  <!-- ===================== chassis ===================== -->
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis_link"/>
+    <origin xyz="${chassis_x} 0 ${chassis_z}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="chassis_link">
+    <visual>
+      <geometry><box size="${chassis_l} ${chassis_w} ${chassis_h}"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <geometry><box size="${chassis_l} ${chassis_w} ${chassis_h}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${chassis_m}"/>
+      <inertia ixx="${chassis_m/12.0*(chassis_w*chassis_w+chassis_h*chassis_h)}" ixy="0" ixz="0"
+               iyy="${chassis_m/12.0*(chassis_l*chassis_l+chassis_h*chassis_h)}" iyz="0"
+               izz="${chassis_m/12.0*(chassis_l*chassis_l+chassis_w*chassis_w)}"/>
+    </inertial>
+  </link>
+
+  <!-- ===================== rear drive wheels ===================== -->
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0 ${wheel_y} 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <link name="left_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <mass value="${wheel_m}"/>
+      <inertia ixx="${wheel_m*(3*wheel_r*wheel_r+wheel_w*wheel_w)/12.0}" ixy="0" ixz="0"
+               iyy="${wheel_m*(3*wheel_r*wheel_r+wheel_w*wheel_w)/12.0}" iyz="0"
+               izz="${0.5*wheel_m*wheel_r*wheel_r}"/>
+    </inertial>
+  </link>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0 ${-wheel_y} 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <link name="right_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <mass value="${wheel_m}"/>
+      <inertia ixx="${wheel_m*(3*wheel_r*wheel_r+wheel_w*wheel_w)/12.0}" ixy="0" ixz="0"
+               iyy="${wheel_m*(3*wheel_r*wheel_r+wheel_w*wheel_w)/12.0}" iyz="0"
+               izz="${0.5*wheel_m*wheel_r*wheel_r}"/>
+    </inertial>
+  </link>
+
+  <!-- ===================== front caster (frictionless ball) ===================== -->
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+    <origin xyz="${caster_x} 0 ${caster_r-wheel_r}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="caster_link">
+    <visual>
+      <geometry><sphere radius="${caster_r}"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${caster_r}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${caster_m}"/>
+      <inertia ixx="${0.4*caster_m*caster_r*caster_r}" ixy="0" ixz="0"
+               iyy="${0.4*caster_m*caster_r*caster_r}" iyz="0"
+               izz="${0.4*caster_m*caster_r*caster_r}"/>
+    </inertial>
+  </link>
+
+  <!-- ===================== 2D LiDAR ===================== -->
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.25 0 0.12" rpy="0 0 0"/>
+  </joint>
+
+  <link name="lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.04" length="0.05"/></geometry>
+      <material name="black"/>
+    </visual>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <!-- ===================== ultrasonic sensors (HC-SR04 like) ===================== -->
+  <!-- front left / front right: on the front face, angled 20 deg outwards -->
+  <joint name="us_front_left_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="us_front_left_link"/>
+    <origin xyz="0.38 0.22 0.035" rpy="0 0 0.35"/>
+  </joint>
+  <link name="us_front_left_link">
+    <visual><geometry><box size="0.02 0.045 0.02"/></geometry><material name="blue"/></visual>
+    <inertial><mass value="0.01"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+  </link>
+
+  <joint name="us_front_right_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="us_front_right_link"/>
+    <origin xyz="0.38 -0.22 0.035" rpy="0 0 -0.35"/>
+  </joint>
+  <link name="us_front_right_link">
+    <visual><geometry><box size="0.02 0.045 0.02"/></geometry><material name="blue"/></visual>
+    <inertial><mass value="0.01"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+  </link>
+
+  <!-- rear left / rear right: on the rear face, looking backwards, angled 20 deg outwards -->
+  <joint name="us_rear_left_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="us_rear_left_link"/>
+    <origin xyz="-0.08 0.22 0.035" rpy="0 0 ${pi-0.35}"/>
+  </joint>
+  <link name="us_rear_left_link">
+    <visual><geometry><box size="0.02 0.045 0.02"/></geometry><material name="blue"/></visual>
+    <inertial><mass value="0.01"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+  </link>
+
+  <joint name="us_rear_right_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="us_rear_right_link"/>
+    <origin xyz="-0.08 -0.22 0.035" rpy="0 0 ${pi+0.35}"/>
+  </joint>
+  <link name="us_rear_right_link">
+    <visual><geometry><box size="0.02 0.045 0.02"/></geometry><material name="blue"/></visual>
+    <inertial><mass value="0.01"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+  </link>
+
+  <!-- ===================== depth camera (front, centre) ===================== -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.37 0 0.07" rpy="0 0 0"/>
+  </joint>
+  <link name="camera_link">
+    <visual><geometry><box size="0.03 0.09 0.03"/></geometry><material name="green"/></visual>
+    <inertial><mass value="0.05"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial>
+  </link>
+
+  <!-- optical frame (z forward, x right, y down) used by the image / point-cloud topics -->
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+  <link name="camera_optical_frame"/>
+
+  <!-- ===================== BNO055 IMU ===================== -->
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.10 0 0.05" rpy="0 0 0"/>
+  </joint>
+  <link name="imu_link">
+    <visual><geometry><box size="0.02 0.02 0.005"/></geometry><material name="green"/></visual>
+    <inertial><mass value="0.01"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+  </link>
+
+  <!-- ===================== Gazebo Harmonic specifics ===================== -->
+  <gazebo reference="left_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  <gazebo reference="right_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  <gazebo reference="caster_link"><mu1>0.01</mu1><mu2>0.01</mu2></gazebo>
+
+  <!-- differential drive (rear wheels): /cmd_vel -> wheels, /odom + odom->base_footprint TF -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${2*wheel_y}</wheel_separation>
+      <wheel_radius>${wheel_r}</wheel_radius>
+      <max_linear_velocity>0.6</max_linear_velocity>
+      <min_linear_velocity>-0.6</min_linear_velocity>
+      <max_angular_velocity>1.5</max_angular_velocity>
+      <min_angular_velocity>-1.5</min_angular_velocity>
+      <max_linear_acceleration>0.8</max_linear_acceleration>
+      <min_linear_acceleration>-0.8</min_linear_acceleration>
+      <max_angular_acceleration>2.5</max_angular_acceleration>
+      <min_angular_acceleration>-2.5</min_angular_acceleration>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publisher_frequency>50</odom_publisher_frequency>
+    </plugin>
+  </gazebo>
+
+  <!-- wheel joint states for robot_state_publisher -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+  <!-- 2D LiDAR: 360 deg, 0.12 - 8 m, 10 Hz  ->  /scan -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <lidar>
+        <scan>
+          <horizontal><samples>360</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+        </scan>
+        <range><min>0.12</min><max>8.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- Ultrasonic sensors (HC-SR04 like, 30 deg cone, 0.03 - 2 m, 10 Hz).
+       Harmonic has no range sensor, so each one is a narrow gpu_lidar -> /ultrasonic/<name>/scan;
+       the ultrasonic_converter node turns it into sensor_msgs/Range on /ultrasonic/<name>. -->
+  <gazebo reference="us_front_left_link">
+    <sensor name="us_front_left" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>ultrasonic/front_left/scan</topic>
+      <gz_frame_id>us_front_left_link</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <lidar>
+        <scan>
+          <horizontal><samples>9</samples><resolution>1</resolution><min_angle>-0.2618</min_angle><max_angle>0.2618</max_angle></horizontal>
+        </scan>
+        <range><min>0.03</min><max>2.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.005</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+  <gazebo reference="us_front_right_link">
+    <sensor name="us_front_right" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>ultrasonic/front_right/scan</topic>
+      <gz_frame_id>us_front_right_link</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <lidar>
+        <scan>
+          <horizontal><samples>9</samples><resolution>1</resolution><min_angle>-0.2618</min_angle><max_angle>0.2618</max_angle></horizontal>
+        </scan>
+        <range><min>0.03</min><max>2.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.005</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+  <gazebo reference="us_rear_left_link">
+    <sensor name="us_rear_left" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>ultrasonic/rear_left/scan</topic>
+      <gz_frame_id>us_rear_left_link</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <lidar>
+        <scan>
+          <horizontal><samples>9</samples><resolution>1</resolution><min_angle>-0.2618</min_angle><max_angle>0.2618</max_angle></horizontal>
+        </scan>
+        <range><min>0.03</min><max>2.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.005</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+  <gazebo reference="us_rear_right_link">
+    <sensor name="us_rear_right" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>ultrasonic/rear_right/scan</topic>
+      <gz_frame_id>us_rear_right_link</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <lidar>
+        <scan>
+          <horizontal><samples>9</samples><resolution>1</resolution><min_angle>-0.2618</min_angle><max_angle>0.2618</max_angle></horizontal>
+        </scan>
+        <range><min>0.03</min><max>2.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.005</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- depth camera (RGB + depth + point cloud) -> /camera/image, /camera/depth_image, /camera/points, /camera/camera_info -->
+  <gazebo reference="camera_link">
+    <sensor name="camera" type="rgbd_camera">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>camera</topic>
+      <gz_frame_id>camera_link</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <camera>
+        <horizontal_fov>1.089</horizontal_fov>
+        <image><width>320</width><height>240</height><format>R8G8B8</format></image>
+        <clip><near>0.1</near><far>8.0</far></clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- BNO055-like IMU (accelerometer + gyro + orientation) -> /imu/data ; magnetometer -> /imu/mag (bno055_mag_sim node) -->
+  <gazebo reference="imu_link">
+    <sensor name="bno055_imu" type="imu">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>imu/data</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <update_rate>100</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0017</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0017</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0017</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.015</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.015</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.015</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+</robot>

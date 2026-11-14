@@ -1,0 +1,15 @@
+waypoint_navigator:
+  ros__parameters:
+    waypoints: [4.0, 0.0,      # A
+                8.0, 3.0,      # B
+                8.0, -2.5]     # C
+    waypoint_names: ["A", "B", "C"]
+    return_home: true          # appends Home = (0,0) of the start frame
+    start_delay: 3.0
+    v_max: 0.35
+    w_max: 1.0
+    goal_tol: 0.20
+    lookahead: 1.2
+    safety_margin: 0.10
+    us_stop: 0.15
+    dwell: 1.0

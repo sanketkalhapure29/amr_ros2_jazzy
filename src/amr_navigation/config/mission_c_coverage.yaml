@@ -1,0 +1,10 @@
+coverage_navigator:
+  ros__parameters:
+    start_delay: 3.0
+    v_cruise: 0.35        # speed along a lane [m/s]
+    v_shift: 0.25         # speed during the lateral shift [m/s]
+    wall_clear: 0.22      # gap between chassis side and wall [m] (>= 0.17 needed to turn in place)
+    end_gap: 0.18         # stop distance of chassis front/rear edge to the end wall [m]
+    cleaning_width: 0.64  # width of the cleaned swath [m]
+    overlap: 0.05         # desired minimum overlap of adjacent lanes [m]
+    return_home: true

@@ -1,0 +1,19 @@
+waypoint_navigator:
+  ros__parameters:
+    waypoints: [4.0, 0.0,      # J1: junction of branch 1
+                4.0, 2.8,      # end of branch 1
+                4.0, 0.0,      # back on the main path
+                8.0, 0.0,      # J2: junction of branch 2
+                8.0, -2.8,     # end of branch 2
+                8.0, 0.0,      # back on the main path
+                11.5, 0.0]     # far end of the main corridor
+    waypoint_names: ["J1", "Branch1-end", "J1-return", "J2", "Branch2-end", "J2-return", "Main-end"]
+    return_home: true
+    start_delay: 3.0
+    v_max: 0.35
+    w_max: 1.0
+    goal_tol: 0.20
+    lookahead: 1.2
+    safety_margin: 0.10
+    us_stop: 0.15
+    dwell: 1.0
