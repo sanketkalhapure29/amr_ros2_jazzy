@@ -1,5 +1,11 @@
 <?xml version="1.0"?>
+<!--
+  Differential-drive AMR (ROS 2 Jazzy / Gazebo Harmonic): wide chassis, two REAR drive wheels, one FRONT caster,
+  2D LiDAR, 4 ultrasonic sensors (2 front + 2 rear), depth camera, BNO055 IMU.
 
+  base_link origin = midpoint of the rear drive axle (this is the rotation centre of the robot).
+  x forward, y left, z up.  Keep dimensions in sync with amr_navigation/robot_config.py.
+-->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="amr">
 
   <!-- ===================== dimensions ===================== -->
@@ -25,6 +31,15 @@
   <material name="grey"><color rgba="0.5 0.5 0.5 1.0"/></material>
   <material name="blue"><color rgba="0.1 0.2 0.8 1.0"/></material>
   <material name="green"><color rgba="0.1 0.6 0.2 1.0"/></material>
+  <!-- scrubber-look materials -->
+  <material name="scrub_teal"><color rgba="0.05 0.62 0.68 1.0"/></material>
+  <material name="scrub_dark"><color rgba="0.28 0.29 0.30 1.0"/></material>
+  <material name="scrub_black"><color rgba="0.04 0.04 0.05 1.0"/></material>
+  <material name="scrub_rubber"><color rgba="0.10 0.10 0.10 1.0"/></material>
+  <material name="scrub_silver"><color rgba="0.72 0.73 0.75 1.0"/></material>
+  <material name="scrub_red"><color rgba="0.75 0.08 0.08 1.0"/></material>
+  <material name="scrub_amber"><color rgba="1.0 0.65 0.0 1.0"/></material>
+  <material name="scrub_orange"><color rgba="0.95 0.45 0.05 1.0"/></material>
 
   <!-- ===================== base ===================== -->
   <link name="base_footprint"/>
@@ -45,10 +60,28 @@
   </joint>
 
   <link name="chassis_link">
-    <visual>
-      <geometry><box size="${chassis_l} ${chassis_w} ${chassis_h}"/></geometry>
-      <material name="orange"/>
-    </visual>
+    <!-- ===== floor-scrubber body (VISUAL ONLY; collision + inertial below are unchanged) =====
+         Everything stays below the LiDAR scan plane (z = 0.40 in base_link) and below the ultrasonic
+         beams, because the rendering-based sensors in Gazebo Harmonic also see visual geometry. -->
+    <visual name="plate"><origin xyz="0 0 -0.035"/><geometry><box size="0.45 0.56 0.05"/></geometry><material name="scrub_dark"/></visual>
+    <visual name="front_bumper"><origin xyz="0.23 0 -0.06"/><geometry><box size="0.04 0.52 0.04"/></geometry><material name="scrub_rubber"/></visual>
+    <visual name="tank_body"><origin xyz="-0.0775 0 0.11"/><geometry><box size="0.295 0.54 0.24"/></geometry><material name="scrub_dark"/></visual>
+    <visual name="tank_lid"><origin xyz="-0.0775 0 0.24"/><geometry><box size="0.295 0.54 0.02"/></geometry><material name="scrub_teal"/></visual>
+    <visual name="hood_lower"><origin xyz="0.1475 0 0.065"/><geometry><box size="0.155 0.54 0.15"/></geometry><material name="scrub_teal"/></visual>
+    <visual name="hood_upper"><origin xyz="0.11 0 0.165"/><geometry><box size="0.08 0.5 0.05"/></geometry><material name="scrub_teal"/></visual>
+    <visual name="lidar_mast"><origin xyz="0.1 0 0.265"/><geometry><cylinder radius="0.03" length="0.15"/></geometry><material name="scrub_dark"/></visual>
+    <visual name="visor"><origin xyz="0.227 0 0.105"/><geometry><box size="0.004 0.4 0.05"/></geometry><material name="scrub_black"/></visual>
+    <visual name="panel"><origin xyz="-0.18 0 0.28"/><geometry><box size="0.05 0.4 0.06"/></geometry><material name="scrub_dark"/></visual>
+    <visual name="screen"><origin xyz="-0.207 0 0.283"/><geometry><box size="0.004 0.22 0.04"/></geometry><material name="scrub_black"/></visual>
+    <visual name="estop"><origin xyz="-0.13 -0.15 0.26"/><geometry><cylinder radius="0.02" length="0.02"/></geometry><material name="scrub_red"/></visual>
+    <visual name="beacon"><origin xyz="-0.13 0.15 0.27"/><geometry><cylinder radius="0.018" length="0.04"/></geometry><material name="scrub_amber"/></visual>
+    <visual name="rear_bumper"><origin xyz="-0.235 0 -0.055"/><geometry><box size="0.02 0.5 0.05"/></geometry><material name="scrub_rubber"/></visual>
+    <visual name="squeegee_frame"><origin xyz="-0.3 0 -0.045"/><geometry><box size="0.03 0.6 0.03"/></geometry><material name="scrub_silver"/></visual>
+    <visual name="squeegee_blade"><origin xyz="-0.32 0 -0.08"/><geometry><box size="0.02 0.6 0.05"/></geometry><material name="scrub_red"/></visual>
+    <visual name="squeegee_arm_l"><origin xyz="-0.2625 0.2 -0.045"/><geometry><box size="0.075 0.02 0.02"/></geometry><material name="scrub_silver"/></visual>
+    <visual name="squeegee_arm_r"><origin xyz="-0.2625 -0.2 -0.045"/><geometry><box size="0.075 0.02 0.02"/></geometry><material name="scrub_silver"/></visual>
+    <visual name="stripe_l"><origin xyz="-0.08 0.271 0.115"/><geometry><box size="0.2 0.004 0.03"/></geometry><material name="scrub_orange"/></visual>
+    <visual name="stripe_r"><origin xyz="-0.08 -0.271 0.115"/><geometry><box size="0.2 0.004 0.03"/></geometry><material name="scrub_orange"/></visual>
     <collision>
       <geometry><box size="${chassis_l} ${chassis_w} ${chassis_h}"/></geometry>
     </collision>
@@ -73,6 +106,11 @@
       <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
       <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
       <material name="black"/>
+    </visual>
+    <visual name="hub">
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry><cylinder radius="0.045" length="${wheel_w+0.004}"/></geometry>
+      <material name="scrub_silver"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
@@ -100,6 +138,11 @@
       <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
       <material name="black"/>
     </visual>
+    <visual name="hub">
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry><cylinder radius="0.045" length="${wheel_w+0.004}"/></geometry>
+      <material name="scrub_silver"/>
+    </visual>
     <collision>
       <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
       <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
@@ -123,7 +166,7 @@
   <link name="caster_link">
     <visual>
       <geometry><sphere radius="${caster_r}"/></geometry>
-      <material name="grey"/>
+      <material name="scrub_rubber"/>
     </visual>
     <collision>
       <geometry><sphere radius="${caster_r}"/></geometry>
@@ -140,13 +183,13 @@
   <joint name="lidar_joint" type="fixed">
     <parent link="base_link"/>
     <child link="lidar_link"/>
-    <origin xyz="0.25 0 0.12" rpy="0 0 0"/>
+    <origin xyz="0.25 0 0.4" rpy="0 0 0"/>   <!-- raised on the mast: scan plane clears the whole body -->
   </joint>
 
   <link name="lidar_link">
     <visual>
       <geometry><cylinder radius="0.04" length="0.05"/></geometry>
-      <material name="black"/>
+      <material name="scrub_black"/>
     </visual>
     <inertial>
       <mass value="0.1"/>
@@ -204,7 +247,7 @@
     <origin xyz="0.37 0 0.07" rpy="0 0 0"/>
   </joint>
   <link name="camera_link">
-    <visual><geometry><box size="0.03 0.09 0.03"/></geometry><material name="green"/></visual>
+    <visual><geometry><box size="0.03 0.09 0.03"/></geometry><material name="scrub_black"/></visual>
     <inertial><mass value="0.05"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial>
   </link>
 
